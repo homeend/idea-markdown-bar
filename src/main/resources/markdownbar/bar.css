@@ -59,9 +59,9 @@ body svg {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
-  /* The controls sit over the text column: bar.js measures where the column
-     starts and ends, and the bar pads itself to match (never less than 10px). */
-  padding: 4px max(10px, var(--markdownbar-bar-right, 10px)) 4px max(10px, var(--markdownbar-bar-left, 10px));
+  /* One group in the middle of the pane, over the centred text. */
+  justify-content: center;
+  padding: 4px 10px;
   /* The bar keeps one size and font whatever the reader picks for the text. */
   font: 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Colours are copied from the page by bar.js so the bar follows the IDE theme. */
@@ -70,6 +70,17 @@ body svg {
   border-bottom: 1px solid color-mix(in srgb, var(--markdownbar-bar-fg, #222) 22%, transparent);
   white-space: nowrap;
   user-select: none;
+}
+
+/* A half stays on one row; only a pane narrower than a half makes it wrap inside. */
+#markdownbar-bar .markdownbar-half {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 16px;
 }
 
 #markdownbar-bar label,
@@ -126,7 +137,6 @@ body svg {
 }
 
 #markdownbar-bar #markdownbar-edit {
-  margin-left: auto;
   padding: 0 12px;
 }
 

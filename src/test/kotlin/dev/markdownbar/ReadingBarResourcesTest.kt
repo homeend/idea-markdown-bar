@@ -95,14 +95,25 @@ class ReadingBarResourcesTest {
         assertTrue(js.contains("askForState"))
     }
 
-    // The controls sit over the text column, not at the far edge of a wide pane.
+    // The controls sit together in the middle of the pane, over the centred text,
+    // and are not tied to the column: a narrow column must not make them wrap.
     @Test
-    fun `bar contents are aligned with the text column`() {
+    fun `bar contents are centred as one group`() {
         val css = text("markdownbar/bar.css")
-        assertTrue(css.contains("var(--markdownbar-bar-left"))
-        assertTrue(css.contains("var(--markdownbar-bar-right"))
+        val bar = css.substringAfter("#markdownbar-bar {").substringBefore("}")
+        assertTrue(bar.contains("justify-content: center"))
+        assertFalse(css.contains("--markdownbar-bar-left"))
+        assertFalse(css.contains("--markdownbar-bar-right"))
+        assertFalse(css.substringAfter("#markdownbar-edit {").substringBefore("}").contains("margin-left: auto"))
+        assertFalse(text("markdownbar/bar.js").contains("alignBar"))
+    }
+
+    // Too narrow for one line: the bar breaks into two halves, never one stray control.
+    @Test
+    fun `bar breaks in half when one line does not fit`() {
+        val css = text("markdownbar/bar.css")
+        assertTrue(css.contains(".markdownbar-half"))
         val js = text("markdownbar/bar.js")
-        assertTrue(js.contains("--markdownbar-bar-left"))
-        assertTrue(js.contains("alignBar"))
+        assertEquals(2, Regex("\"markdownbar-half\"").findAll(js).count())
     }
 }
