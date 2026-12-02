@@ -59,7 +59,9 @@ body svg {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
-  padding: 4px 10px;
+  /* The controls sit over the text column: bar.js measures where the column
+     starts and ends, and the bar pads itself to match (never less than 10px). */
+  padding: 4px max(10px, var(--mdreader-bar-right, 10px)) 4px max(10px, var(--mdreader-bar-left, 10px));
   /* The bar keeps one size and font whatever the reader picks for the text. */
   font: 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Colours are copied from the page by bar.js so the bar follows the IDE theme. */

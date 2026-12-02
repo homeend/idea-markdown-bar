@@ -225,10 +225,24 @@
     }
   }
 
+  // Lines the bar's contents up with the text column below it.
+  function alignBar() {
+    if (!document.body) {
+      return;
+    }
+    var rect = document.body.getBoundingClientRect();
+    var style = getComputedStyle(document.body);
+    var left = rect.left + (parseFloat(style.paddingLeft) || 0);
+    var right = root.clientWidth - rect.right + (parseFloat(style.paddingRight) || 0);
+    rootVars.setProperty("--mdreader-bar-left", Math.max(0, Math.round(left)) + "px");
+    rootVars.setProperty("--mdreader-bar-right", Math.max(0, Math.round(right)) + "px");
+  }
+
   function render() {
     applyStyles();
     syncControls();
     syncColours();
+    alignBar();
   }
 
   function sameState(a, b) {
@@ -373,6 +387,9 @@
       rootVars.setProperty("--mdreader-bar-height", Math.ceil(bar.getBoundingClientRect().height) + "px");
     };
     new ResizeObserver(reserve).observe(bar);
+    // The column moves when the pane is resized or the text size changes.
+    new ResizeObserver(alignBar).observe(document.body);
+    window.addEventListener("resize", alignBar);
     reserve();
     window.addEventListener("load", render);
     window.addEventListener("focus", syncColours);

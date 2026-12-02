@@ -94,4 +94,15 @@ class ReadingBarResourcesTest {
         assertTrue(js.contains("stateReceived"))
         assertTrue(js.contains("askForState"))
     }
+
+    // The controls sit over the text column, not at the far edge of a wide pane.
+    @Test
+    fun `bar contents are aligned with the text column`() {
+        val css = text("mdreader/bar.css")
+        assertTrue(css.contains("var(--mdreader-bar-left"))
+        assertTrue(css.contains("var(--mdreader-bar-right"))
+        val js = text("mdreader/bar.js")
+        assertTrue(js.contains("--mdreader-bar-left"))
+        assertTrue(js.contains("alignBar"))
+    }
 }
