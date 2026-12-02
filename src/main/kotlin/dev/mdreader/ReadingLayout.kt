@@ -16,7 +16,11 @@ object ReadingLayout {
 
     /** The editor-with-preview of a Markdown file, or null for anything else. */
     fun markdownSplitEditor(editor: FileEditor?): TextEditorWithPreview? {
-        val split = editor as? TextEditorWithPreview ?: return null
+        // In editor-only layout the IDE reports the inner text editor as the current
+        // one, so look through to the editor-with-preview that wraps it.
+        val split = editor as? TextEditorWithPreview
+            ?: TextEditorWithPreview.getParentSplitEditor(editor)
+            ?: return null
         // By name, not by class: no compile-time tie to the Markdown plugin's file type.
         return split.takeIf { it.file?.fileType?.name == "Markdown" }
     }
