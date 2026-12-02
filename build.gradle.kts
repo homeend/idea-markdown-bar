@@ -73,6 +73,7 @@ tasks.named<org.jetbrains.intellij.platform.gradle.tasks.RunIdeTask>("runIde") {
             "-Djb.consents.confirmation.enabled=false",
             "-Djb.privacy.policy.text=<!--999.999-->",
             "-Dide.show.tips.on.startup.default.value=false",
+            "-Didea.log.debug.categories=#dev.mdreader.ReadingLayout",
         )
     }
 }
