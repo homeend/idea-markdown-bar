@@ -1,1 +1,1 @@
-rootProject.name = "mdreader"
+rootProject.name = "idea-markdown-bar"

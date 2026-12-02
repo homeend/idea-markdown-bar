@@ -1,4 +1,4 @@
-# MdReader smoke checklist
+# Markdown Bar smoke checklist
 
 The bar lives inside the preview page, so its behaviour cannot be covered by
 unit tests. Go through this list in a real IDE (2026.2 or 2026.3) after

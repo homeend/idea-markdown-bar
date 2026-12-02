@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Run the MdReader test suite.
-# Extra args pass through to Gradle, e.g.: ./test.sh --tests "dev.mdreader.ReadingStateTest"
+# Run the Markdown Bar test suite.
+# Extra args pass through to Gradle, e.g.: ./test.sh --tests "dev.markdownbar.ReadingStateTest"
 # Needs a JDK 17-23 (NOT 25) — set JAVA_HOME or let the sdkman fallback pick one.
 set -euo pipefail
 cd "$(dirname "$0")"

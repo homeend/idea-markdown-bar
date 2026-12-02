@@ -1,4 +1,4 @@
-package dev.mdreader
+package dev.markdownbar
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,12 +10,12 @@ import org.junit.Test
 class ReadingBarResourcesTest {
     @Test
     fun `provides exactly its two resources`() {
-        assertTrue(ReadingBarResources.canProvide("mdreader/bar.js"))
-        assertTrue(ReadingBarResources.canProvide("mdreader/bar.css"))
-        assertFalse(ReadingBarResources.canProvide("mdreader/../META-INF/plugin.xml"))
+        assertTrue(ReadingBarResources.canProvide("markdownbar/bar.js"))
+        assertTrue(ReadingBarResources.canProvide("markdownbar/bar.css"))
+        assertFalse(ReadingBarResources.canProvide("markdownbar/../META-INF/plugin.xml"))
         assertFalse(ReadingBarResources.canProvide("other.js"))
-        assertNotNull(ReadingBarResources.loadResource("mdreader/bar.js"))
-        assertEquals("text/css", ReadingBarResources.loadResource("mdreader/bar.css")!!.type)
+        assertNotNull(ReadingBarResources.loadResource("markdownbar/bar.js"))
+        assertEquals("text/css", ReadingBarResources.loadResource("markdownbar/bar.css")!!.type)
         assertNull(ReadingBarResources.loadResource("other.js"))
     }
 
@@ -33,14 +33,14 @@ class ReadingBarResourcesTest {
     @Test
     fun `no stylesheet is linked into the page`() {
         assertEquals(emptyList<String>(), ReadingBarExtension.INJECTED_STYLES)
-        assertEquals(listOf("mdreader/bar.js"), ReadingBarExtension.INJECTED_SCRIPTS)
+        assertEquals(listOf("markdownbar/bar.js"), ReadingBarExtension.INJECTED_SCRIPTS)
     }
 
     @Test
     fun `served script carries the css and an initial state slot`() {
-        val js = text("mdreader/bar.js")
-        assertFalse(js.contains("MDREADER_CSS_PLACEHOLDER"))
-        assertFalse(js.contains("MDREADER_STATE_PLACEHOLDER"))
+        val js = text("markdownbar/bar.js")
+        assertFalse(js.contains("MARKDOWNBAR_CSS_PLACEHOLDER"))
+        assertFalse(js.contains("MARKDOWNBAR_STATE_PLACEHOLDER"))
         assertTrue(js.contains("@media print"))
         assertTrue(js.contains("adoptedStyleSheets"))
         assertTrue(js.contains("attachShadow"))
@@ -59,16 +59,16 @@ class ReadingBarResourcesTest {
 
     @Test
     fun `css hides bar and width cap in print`() {
-        val print = text("mdreader/bar.css").substringAfter("@media print")
-        assertTrue(print.contains("#mdreader-bar"))
+        val print = text("markdownbar/bar.css").substringAfter("@media print")
+        assertTrue(print.contains("#markdownbar-bar"))
         assertTrue(print.contains("display: none"))
         assertTrue(print.contains("max-width: none"))
     }
 
     @Test
     fun `script uses the agreed tags and never builds css text`() {
-        val js = text("mdreader/bar.js")
-        for (tag in listOf("mdreader.ready", "mdreader.change", "mdreader.edit", "mdreader.state")) {
+        val js = text("markdownbar/bar.js")
+        for (tag in listOf("markdownbar.ready", "markdownbar.change", "markdownbar.edit", "markdownbar.state")) {
             assertTrue(tag, js.contains(tag))
         }
         assertFalse(js.contains("innerHTML"))
@@ -81,7 +81,7 @@ class ReadingBarResourcesTest {
     // The preview serves these without a charset, so any non-ASCII character shows up garbled.
     @Test
     fun `resources are pure ascii`() {
-        for (name in listOf("mdreader/bar.js", "mdreader/bar.css")) {
+        for (name in listOf("markdownbar/bar.js", "markdownbar/bar.css")) {
             val bad = text(name).filter { it.code > 127 }
             assertEquals("$name contains non-ASCII characters", "", bad)
         }
@@ -90,7 +90,7 @@ class ReadingBarResourcesTest {
     // The first "ready" can be posted before the IDE side listens; the page must keep asking.
     @Test
     fun `script keeps asking for state until it arrives`() {
-        val js = text("mdreader/bar.js")
+        val js = text("markdownbar/bar.js")
         assertTrue(js.contains("stateReceived"))
         assertTrue(js.contains("askForState"))
     }
@@ -98,11 +98,11 @@ class ReadingBarResourcesTest {
     // The controls sit over the text column, not at the far edge of a wide pane.
     @Test
     fun `bar contents are aligned with the text column`() {
-        val css = text("mdreader/bar.css")
-        assertTrue(css.contains("var(--mdreader-bar-left"))
-        assertTrue(css.contains("var(--mdreader-bar-right"))
-        val js = text("mdreader/bar.js")
-        assertTrue(js.contains("--mdreader-bar-left"))
+        val css = text("markdownbar/bar.css")
+        assertTrue(css.contains("var(--markdownbar-bar-left"))
+        assertTrue(css.contains("var(--markdownbar-bar-right"))
+        val js = text("markdownbar/bar.js")
+        assertTrue(js.contains("--markdownbar-bar-left"))
         assertTrue(js.contains("alignBar"))
     }
 }

@@ -1,6 +1,6 @@
-# MdReader — project notes for Claude
+# Markdown Bar — project notes for Claude
 
-IntelliJ-platform plugin (id `dev.mdreader`, package `dev.mdreader`). It adds a
+IntelliJ-platform plugin (id `dev.markdownbar`, package `dev.markdownbar`). It adds a
 reading bar (text width, font size, font family) to the built-in Markdown
 preview and a toggle between rendered-only and editor-only. Design:
 `docs/superpowers/specs/2026-12-02-markdown-reading-bar-design.md`.

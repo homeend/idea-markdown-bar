@@ -1,4 +1,4 @@
-package dev.mdreader
+package dev.markdownbar
 
 import com.intellij.openapi.fileEditor.FileEditor
 import com.intellij.openapi.fileEditor.FileEditorManager

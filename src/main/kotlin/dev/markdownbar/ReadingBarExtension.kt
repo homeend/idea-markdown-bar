@@ -1,4 +1,4 @@
-package dev.mdreader
+package dev.markdownbar
 
 import com.intellij.openapi.application.ApplicationManager
 import org.intellij.plugins.markdown.extensions.MarkdownBrowserPreviewExtension
@@ -12,9 +12,9 @@ import org.intellij.plugins.markdown.ui.preview.ResourceProvider
  * exported HTML, and settings that arrive later would make the page reflow.
  */
 internal object ReadingBarResources : ResourceProvider {
-    private const val CSS_PLACEHOLDER = "\"MDREADER_CSS_PLACEHOLDER\""
-    private const val STATE_PLACEHOLDER = "\"MDREADER_STATE_PLACEHOLDER\""
-    private const val CSS_PATH = "mdreader/bar.css"
+    private const val CSS_PLACEHOLDER = "\"MARKDOWNBAR_CSS_PLACEHOLDER\""
+    private const val STATE_PLACEHOLDER = "\"MARKDOWNBAR_STATE_PLACEHOLDER\""
+    private const val CSS_PATH = "markdownbar/bar.css"
 
     override fun canProvide(resourceName: String): Boolean =
         resourceName == ReadingBarExtension.SCRIPT || resourceName == CSS_PATH
@@ -129,7 +129,7 @@ class ReadingBarExtension(private val panel: MarkdownHtmlPanel) : MarkdownBrowse
     }
 
     companion object {
-        const val SCRIPT = "mdreader/bar.js"
+        const val SCRIPT = "markdownbar/bar.js"
 
         val INJECTED_SCRIPTS: List<String> = listOf(SCRIPT)
 
@@ -137,15 +137,15 @@ class ReadingBarExtension(private val panel: MarkdownHtmlPanel) : MarkdownBrowse
         val INJECTED_STYLES: List<String> = emptyList()
 
         /** Page → IDE: the bar is up and wants the current state. */
-        const val MSG_READY = "mdreader.ready"
+        const val MSG_READY = "markdownbar.ready"
 
         /** Page → IDE: a control changed; payload is the state as JSON. */
-        const val MSG_CHANGE = "mdreader.change"
+        const val MSG_CHANGE = "markdownbar.change"
 
         /** Page → IDE: the Edit button was clicked. */
-        const val MSG_EDIT = "mdreader.edit"
+        const val MSG_EDIT = "markdownbar.edit"
 
         /** IDE → page: the state to show, with resolved width and the font list. */
-        const val MSG_STATE = "mdreader.state"
+        const val MSG_STATE = "markdownbar.state"
     }
 }

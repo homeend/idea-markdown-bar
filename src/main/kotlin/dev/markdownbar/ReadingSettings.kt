@@ -1,4 +1,4 @@
-package dev.mdreader
+package dev.markdownbar
 
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.PersistentStateComponent
@@ -10,7 +10,7 @@ import com.intellij.util.messages.Topic
 
 /** The one set of reading choices, shared by every preview in this IDE. */
 @Service(Service.Level.APP)
-@State(name = "MdReaderSettings", storages = [Storage("mdreader.xml")])
+@State(name = "MarkdownBarSettings", storages = [Storage("markdownbar.xml")])
 class ReadingSettings : PersistentStateComponent<ReadingState> {
     @Volatile
     private var state = ReadingState()
@@ -42,7 +42,7 @@ class ReadingSettings : PersistentStateComponent<ReadingState> {
 
     companion object {
         @JvmField
-        val TOPIC: Topic<Listener> = Topic.create("MdReader reading settings", Listener::class.java)
+        val TOPIC: Topic<Listener> = Topic.create("Markdown Bar reading settings", Listener::class.java)
 
         fun getInstance(): ReadingSettings = service()
     }

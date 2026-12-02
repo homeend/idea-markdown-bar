@@ -1,4 +1,4 @@
-package dev.mdreader
+package dev.markdownbar
 
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.testFramework.fixtures.BasePlatformTestCase

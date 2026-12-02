@@ -1,4 +1,4 @@
-package dev.mdreader
+package dev.markdownbar
 
 import com.google.gson.JsonParser
 import org.junit.Assert.assertEquals

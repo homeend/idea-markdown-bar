@@ -1,4 +1,4 @@
-// MdReader: the reading bar drawn on top of the built-in Markdown preview.
+// Markdown Bar: the reading bar drawn on top of the built-in Markdown preview.
 //
 // The preview patches <body> on every edit, so the bar lives outside it, in a
 // shadow root on a child of <html>. Choices are applied through constructed
@@ -7,15 +7,15 @@
 (function () {
   "use strict";
 
-  if (window.__mdreaderLoaded) {
+  if (window.__markdownbarLoaded) {
     return;
   }
-  window.__mdreaderLoaded = true;
+  window.__markdownbarLoaded = true;
 
-  var MSG_READY = "mdreader.ready";
-  var MSG_CHANGE = "mdreader.change";
-  var MSG_EDIT = "mdreader.edit";
-  var MSG_STATE = "mdreader.state";
+  var MSG_READY = "markdownbar.ready";
+  var MSG_CHANGE = "markdownbar.change";
+  var MSG_EDIT = "markdownbar.edit";
+  var MSG_STATE = "markdownbar.state";
 
   // Must match ReadingState on the IDE side.
   var MIN_CHARS = 40, MAX_CHARS = 200, MIN_FONT = 8, MAX_FONT = 32;
@@ -29,8 +29,8 @@
   ];
 
   // Filled in by the IDE when it serves this file (see ReadingBarResources).
-  var CSS_TEXT = "MDREADER_CSS_PLACEHOLDER";
-  var INITIAL_STATE = "MDREADER_STATE_PLACEHOLDER";
+  var CSS_TEXT = "MARKDOWNBAR_CSS_PLACEHOLDER";
+  var INITIAL_STATE = "MARKDOWNBAR_STATE_PLACEHOLDER";
 
   var root = document.documentElement;
   var state = { widthMode: "medium", customChars: 80, fontSize: 0, fontFamily: "" };
@@ -87,35 +87,35 @@
   }
 
   function buildBar() {
-    bar = el("div", { id: "mdreader-bar" });
+    bar = el("div", { id: "markdownbar-bar" });
 
     var widthLabel = el("label", {}, "Width");
-    widthSelect = el("select", { id: "mdreader-width", title: "Text width" });
+    widthSelect = el("select", { id: "markdownbar-width", title: "Text width" });
     PRESETS.forEach(function (p) {
       widthSelect.appendChild(el("option", { value: p.id }, p.label));
     });
     charsInput = el("input", {
-      id: "mdreader-chars", type: "number", min: String(MIN_CHARS), max: String(MAX_CHARS), step: "1",
+      id: "markdownbar-chars", type: "number", min: String(MIN_CHARS), max: String(MAX_CHARS), step: "1",
       title: "Text width in characters (" + MIN_CHARS + "-" + MAX_CHARS + ")"
     });
     widthLabel.appendChild(widthSelect);
     widthLabel.appendChild(charsInput);
     widthLabel.appendChild(el("span", {}, "ch"));
 
-    var sizeGroup = el("span", { "class": "mdreader-group" });
-    var smaller = el("button", { id: "mdreader-smaller", type: "button", title: "Smaller text" }, "\u2212");
-    sizeLabel = el("button", { id: "mdreader-size", type: "button", title: "Reset to the preview's default size" });
-    var larger = el("button", { id: "mdreader-larger", type: "button", title: "Larger text" }, "+");
+    var sizeGroup = el("span", { "class": "markdownbar-group" });
+    var smaller = el("button", { id: "markdownbar-smaller", type: "button", title: "Smaller text" }, "\u2212");
+    sizeLabel = el("button", { id: "markdownbar-size", type: "button", title: "Reset to the preview's default size" });
+    var larger = el("button", { id: "markdownbar-larger", type: "button", title: "Larger text" }, "+");
     sizeGroup.appendChild(el("span", {}, "Size"));
     sizeGroup.appendChild(smaller);
     sizeGroup.appendChild(sizeLabel);
     sizeGroup.appendChild(larger);
 
     var fontLabel = el("label", {}, "Font");
-    fontSelect = el("select", { id: "mdreader-font", title: "Text font" });
+    fontSelect = el("select", { id: "markdownbar-font", title: "Text font" });
     fontLabel.appendChild(fontSelect);
 
-    var edit = el("button", { id: "mdreader-edit", type: "button", title: "Back to the editor" }, "Edit");
+    var edit = el("button", { id: "markdownbar-edit", type: "button", title: "Back to the editor" }, "Edit");
 
     bar.appendChild(widthLabel);
     bar.appendChild(sizeGroup);
@@ -189,9 +189,9 @@
   function applyStyles() {
     var width = maxWidthOf(state);
     if (width) {
-      rootVars.setProperty("--mdreader-max-width", width);
+      rootVars.setProperty("--markdownbar-max-width", width);
     } else {
-      rootVars.removeProperty("--mdreader-max-width");
+      rootVars.removeProperty("--markdownbar-max-width");
     }
     if (state.fontSize) {
       bodyStyle.setProperty("font-size", state.fontSize + "px", "important");
@@ -218,10 +218,10 @@
       bg = getComputedStyle(root).backgroundColor;
     }
     if (bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)") {
-      rootVars.setProperty("--mdreader-bar-bg", bg);
+      rootVars.setProperty("--markdownbar-bar-bg", bg);
     }
     if (style.color) {
-      rootVars.setProperty("--mdreader-bar-fg", style.color);
+      rootVars.setProperty("--markdownbar-bar-fg", style.color);
     }
   }
 
@@ -234,8 +234,8 @@
     var style = getComputedStyle(document.body);
     var left = rect.left + (parseFloat(style.paddingLeft) || 0);
     var right = root.clientWidth - rect.right + (parseFloat(style.paddingRight) || 0);
-    rootVars.setProperty("--mdreader-bar-left", Math.max(0, Math.round(left)) + "px");
-    rootVars.setProperty("--mdreader-bar-right", Math.max(0, Math.round(right)) + "px");
+    rootVars.setProperty("--markdownbar-bar-left", Math.max(0, Math.round(left)) + "px");
+    rootVars.setProperty("--markdownbar-bar-right", Math.max(0, Math.round(right)) + "px");
   }
 
   function render() {
@@ -355,7 +355,7 @@
 
   function start() {
     document.adoptedStyleSheets = document.adoptedStyleSheets.concat([staticSheet, dynamicSheet]);
-    host = el("div", { id: "mdreader-host" });
+    host = el("div", { id: "markdownbar-host" });
     shadow = host.attachShadow({ mode: "open" });
     shadow.adoptedStyleSheets = [staticSheet];
     buildBar();
@@ -384,7 +384,7 @@
     }
     // In a narrow pane the bar wraps onto more rows; the page makes room for whatever it takes.
     var reserve = function () {
-      rootVars.setProperty("--mdreader-bar-height", Math.ceil(bar.getBoundingClientRect().height) + "px");
+      rootVars.setProperty("--markdownbar-bar-height", Math.ceil(bar.getBoundingClientRect().height) + "px");
     };
     new ResizeObserver(reserve).observe(bar);
     // The column moves when the pane is resized or the text size changes.

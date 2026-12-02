@@ -8,7 +8,7 @@ plugins {
     id("org.jetbrains.intellij.platform") version "2.18.0"
 }
 
-group = "dev.mdreader"
+group = "dev.markdownbar"
 version = "0.1.0"
 
 repositories {
@@ -30,8 +30,8 @@ dependencies {
 
 intellijPlatform {
     pluginConfiguration {
-        id = "dev.mdreader"
-        name = "MdReader"
+        id = "dev.markdownbar"
+        name = "Markdown Bar"
         version = project.version.toString()
         ideaVersion {
             sinceBuild = "262"
@@ -73,7 +73,7 @@ tasks.named<org.jetbrains.intellij.platform.gradle.tasks.RunIdeTask>("runIde") {
             "-Djb.consents.confirmation.enabled=false",
             "-Djb.privacy.policy.text=<!--999.999-->",
             "-Dide.show.tips.on.startup.default.value=false",
-            "-Didea.log.debug.categories=#dev.mdreader.ReadingLayout",
+            "-Didea.log.debug.categories=#dev.markdownbar.ReadingLayout",
         )
     }
 }

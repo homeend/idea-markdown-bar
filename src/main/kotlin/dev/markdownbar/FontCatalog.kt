@@ -1,4 +1,4 @@
-package dev.mdreader
+package dev.markdownbar
 
 import java.awt.GraphicsEnvironment
 

@@ -1,6 +1,6 @@
 <idea-plugin>
-    <id>dev.mdreader</id>
-    <name>MdReader</name>
+    <id>dev.markdownbar</id>
+    <name>Markdown Bar</name>
     <vendor>homeend</vendor>
     <description><![CDATA[
         Reading controls for the built-in Markdown preview: a bar on the rendered page to set a fixed
@@ -12,12 +12,12 @@
     <depends>org.intellij.plugins.markdown</depends>
 
     <extensions defaultExtensionNs="org.intellij.markdown">
-        <browserPreviewExtensionProvider implementation="dev.mdreader.ReadingBarExtension$Provider"/>
+        <browserPreviewExtensionProvider implementation="dev.markdownbar.ReadingBarExtension$Provider"/>
     </extensions>
 
     <actions>
-        <action id="MdReader.ToggleReadingView"
-                class="dev.mdreader.ToggleReadingViewAction"
+        <action id="MarkdownBar.ToggleReadingView"
+                class="dev.markdownbar.ToggleReadingViewAction"
                 text="Toggle Markdown Reading View"
                 description="Switch the current Markdown file between the rendered view and the editor"
                 icon="AllIcons.Actions.Preview">

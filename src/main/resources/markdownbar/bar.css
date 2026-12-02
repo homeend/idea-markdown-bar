@@ -1,29 +1,29 @@
 /*
- * MdReader: the reading bar and the text column it controls.
+ * Markdown Bar: the reading bar and the text column it controls.
  * bar.js adopts this sheet into the page and into the bar's shadow root; it is
  * never linked, so exported HTML does not carry it. Values arrive as CSS
  * variables on :root, set by bar.js; nothing here is generated from user input.
  */
 
 :root {
-  --mdreader-bar-height: 30px;
+  --markdownbar-bar-height: 30px;
 }
 
 /* Jumps to a heading or a synced line must land below the bar, not under it. */
 html {
-  scroll-padding-top: var(--mdreader-bar-height);
+  scroll-padding-top: var(--markdownbar-bar-height);
 }
 
 /* The text column: capped and centred. No variable = no cap ("Full"). */
 body {
-  max-width: var(--mdreader-max-width, none);
+  max-width: var(--markdownbar-max-width, none);
   margin-left: auto !important;
   margin-right: auto !important;
   /* Centring replaces the preview's side margins; keep the text off the pane edges. */
   padding-left: 20px !important;
   padding-right: 20px !important;
   /* Room for the fixed bar, so it never covers the first heading. */
-  border-top: var(--mdreader-bar-height) solid transparent;
+  border-top: var(--markdownbar-bar-height) solid transparent;
   box-sizing: content-box;
 }
 
@@ -47,7 +47,7 @@ body svg {
   height: auto;
 }
 
-#mdreader-bar {
+#markdownbar-bar {
   position: fixed;
   top: 0;
   left: 0;
@@ -61,32 +61,32 @@ body svg {
   gap: 4px 16px;
   /* The controls sit over the text column: bar.js measures where the column
      starts and ends, and the bar pads itself to match (never less than 10px). */
-  padding: 4px max(10px, var(--mdreader-bar-right, 10px)) 4px max(10px, var(--mdreader-bar-left, 10px));
+  padding: 4px max(10px, var(--markdownbar-bar-right, 10px)) 4px max(10px, var(--markdownbar-bar-left, 10px));
   /* The bar keeps one size and font whatever the reader picks for the text. */
   font: 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Colours are copied from the page by bar.js so the bar follows the IDE theme. */
-  background: var(--mdreader-bar-bg, #fff);
-  color: var(--mdreader-bar-fg, #222);
-  border-bottom: 1px solid color-mix(in srgb, var(--mdreader-bar-fg, #222) 22%, transparent);
+  background: var(--markdownbar-bar-bg, #fff);
+  color: var(--markdownbar-bar-fg, #222);
+  border-bottom: 1px solid color-mix(in srgb, var(--markdownbar-bar-fg, #222) 22%, transparent);
   white-space: nowrap;
   user-select: none;
 }
 
-#mdreader-bar label,
-#mdreader-bar .mdreader-group {
+#markdownbar-bar label,
+#markdownbar-bar .markdownbar-group {
   flex: none;
   display: inline-flex;
   align-items: center;
   gap: 5px;
 }
 
-#mdreader-bar select,
-#mdreader-bar input,
-#mdreader-bar button {
+#markdownbar-bar select,
+#markdownbar-bar input,
+#markdownbar-bar button {
   font: inherit;
   color: inherit;
-  background: color-mix(in srgb, var(--mdreader-bar-fg, #222) 8%, var(--mdreader-bar-bg, #fff));
-  border: 1px solid color-mix(in srgb, var(--mdreader-bar-fg, #222) 28%, transparent);
+  background: color-mix(in srgb, var(--markdownbar-bar-fg, #222) 8%, var(--markdownbar-bar-bg, #fff));
+  border: 1px solid color-mix(in srgb, var(--markdownbar-bar-fg, #222) 28%, transparent);
   border-radius: 4px;
   height: 22px;
   padding: 0 6px;
@@ -94,45 +94,45 @@ body svg {
   box-sizing: border-box;
 }
 
-#mdreader-bar option {
-  background: var(--mdreader-bar-bg, #fff);
-  color: var(--mdreader-bar-fg, #222);
+#markdownbar-bar option {
+  background: var(--markdownbar-bar-bg, #fff);
+  color: var(--markdownbar-bar-fg, #222);
 }
 
-#mdreader-bar input[type="number"] {
+#markdownbar-bar input[type="number"] {
   width: 58px;
 }
 
-#mdreader-bar input:disabled {
+#markdownbar-bar input:disabled {
   opacity: 0.45;
 }
 
-#mdreader-bar button {
+#markdownbar-bar button {
   cursor: pointer;
   min-width: 24px;
 }
 
-#mdreader-bar button:hover {
-  background: color-mix(in srgb, var(--mdreader-bar-fg, #222) 18%, var(--mdreader-bar-bg, #fff));
+#markdownbar-bar button:hover {
+  background: color-mix(in srgb, var(--markdownbar-bar-fg, #222) 18%, var(--markdownbar-bar-bg, #fff));
 }
 
-#mdreader-bar #mdreader-size {
+#markdownbar-bar #markdownbar-size {
   min-width: 34px;
   font-variant-numeric: tabular-nums;
 }
 
-#mdreader-bar #mdreader-font {
+#markdownbar-bar #markdownbar-font {
   max-width: 190px;
 }
 
-#mdreader-bar #mdreader-edit {
+#markdownbar-bar #markdownbar-edit {
   margin-left: auto;
   padding: 0 12px;
 }
 
 /* Export and print get the document only. */
 @media print {
-  #mdreader-bar {
+  #markdownbar-bar {
     display: none;
   }
 

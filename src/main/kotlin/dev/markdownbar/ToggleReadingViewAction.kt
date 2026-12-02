@@ -1,4 +1,4 @@
-package dev.mdreader
+package dev.markdownbar
 
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnActionEvent

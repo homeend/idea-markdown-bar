@@ -1,4 +1,4 @@
-# MdReader
+# Markdown Bar
 
 Reading controls for the built-in Markdown preview in JetBrains IDEs.
 
@@ -20,7 +20,7 @@ Choices apply to every Markdown preview and are remembered per IDE.
 
 ## Install
 
-`./dist.sh` builds `build/distributions/mdreader-<version>.zip`. In the IDE:
+`./dist.sh` builds `build/distributions/idea-markdown-bar-<version>.zip`. In the IDE:
 Settings → Plugins → gear icon → Install Plugin from Disk…
 
 ## Develop
