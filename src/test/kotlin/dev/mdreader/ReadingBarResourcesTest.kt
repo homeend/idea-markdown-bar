@@ -25,4 +25,26 @@ class ReadingBarResourcesTest {
         assertEquals(f.distinct().sorted(), f)
         assertTrue(f.all { ReadingState(fontFamily = it).normalized().fontFamily == it })
     }
+
+    private fun text(name: String) = String(ReadingBarResources.loadResource(name)!!.content, Charsets.UTF_8)
+
+    @Test
+    fun `css hides bar and width cap in print`() {
+        val print = text("mdreader/bar.css").substringAfter("@media print")
+        assertTrue(print.contains("#mdreader-bar"))
+        assertTrue(print.contains("display: none"))
+        assertTrue(print.contains("max-width: none"))
+    }
+
+    @Test
+    fun `script uses the agreed tags and never builds css text`() {
+        val js = text("mdreader/bar.js")
+        for (tag in listOf("mdreader.ready", "mdreader.change", "mdreader.edit", "mdreader.state")) {
+            assertTrue(tag, js.contains(tag))
+        }
+        assertFalse(js.contains("innerHTML"))
+        assertFalse(js.contains("createElement('style')"))
+        assertFalse(js.contains("createElement(\"style\")"))
+        assertTrue(js.contains("setProperty"))
+    }
 }

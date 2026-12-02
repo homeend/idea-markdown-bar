@@ -1,1 +1,138 @@
-/* written in Task 4 */
+/*
+ * MdReader: the reading bar and the text column it controls.
+ * Values arrive as CSS variables on :root, set by bar.js; nothing here is
+ * generated from user input.
+ */
+
+:root {
+  --mdreader-bar-height: 30px;
+}
+
+/* The text column: capped and centred. No variable = no cap ("Full"). */
+body {
+  max-width: var(--mdreader-max-width, none);
+  margin-left: auto !important;
+  margin-right: auto !important;
+  /* Room for the fixed bar, so it never covers the first heading. */
+  border-top: var(--mdreader-bar-height) solid transparent;
+  box-sizing: content-box;
+}
+
+/* Size and family only override the preview's own when a choice was made. */
+html.mdreader-has-size body {
+  font-size: var(--mdreader-font-size) !important;
+}
+
+html.mdreader-has-font body {
+  font-family: var(--mdreader-font-family) !important;
+}
+
+/* Wide content must not be squeezed or widen the column: it scrolls inside it. */
+body pre {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+body table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+body img,
+body svg {
+  max-width: 100%;
+  height: auto;
+}
+
+#mdreader-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--mdreader-bar-height);
+  z-index: 2147483000;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 10px;
+  /* The bar keeps one size and font whatever the reader picks for the text. */
+  font: 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Colours are copied from the page by bar.js so the bar follows the IDE theme. */
+  background: var(--mdreader-bar-bg, #fff);
+  color: var(--mdreader-bar-fg, #222);
+  border-bottom: 1px solid color-mix(in srgb, var(--mdreader-bar-fg, #222) 22%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  user-select: none;
+}
+
+#mdreader-bar label,
+#mdreader-bar .mdreader-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#mdreader-bar select,
+#mdreader-bar input,
+#mdreader-bar button {
+  font: inherit;
+  color: inherit;
+  background: color-mix(in srgb, var(--mdreader-bar-fg, #222) 8%, var(--mdreader-bar-bg, #fff));
+  border: 1px solid color-mix(in srgb, var(--mdreader-bar-fg, #222) 28%, transparent);
+  border-radius: 4px;
+  height: 22px;
+  padding: 0 6px;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+#mdreader-bar option {
+  background: var(--mdreader-bar-bg, #fff);
+  color: var(--mdreader-bar-fg, #222);
+}
+
+#mdreader-bar input[type="number"] {
+  width: 58px;
+}
+
+#mdreader-bar input:disabled {
+  opacity: 0.45;
+}
+
+#mdreader-bar button {
+  cursor: pointer;
+  min-width: 24px;
+}
+
+#mdreader-bar button:hover {
+  background: color-mix(in srgb, var(--mdreader-bar-fg, #222) 18%, var(--mdreader-bar-bg, #fff));
+}
+
+#mdreader-bar #mdreader-size {
+  min-width: 34px;
+  font-variant-numeric: tabular-nums;
+}
+
+#mdreader-bar #mdreader-font {
+  max-width: 190px;
+}
+
+#mdreader-bar #mdreader-edit {
+  margin-left: auto;
+  padding: 0 12px;
+}
+
+/* Export and print get the document only. */
+@media print {
+  #mdreader-bar {
+    display: none;
+  }
+
+  body {
+    max-width: none;
+    border-top: 0;
+  }
+}
