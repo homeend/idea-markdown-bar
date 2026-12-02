@@ -31,7 +31,20 @@ object ReadingLayout {
             if (project.isDisposed || !file.isValid) return@invokeLater
             FileEditorManager.getInstance(project).getAllEditors(file)
                 .mapNotNull(::markdownSplitEditor)
-                .forEach { it.setLayout(Layout.SHOW_EDITOR) }
+                .forEach { apply(it, Layout.SHOW_EDITOR) }
+        }
+    }
+
+    /** Switches [split] to [layout]; going back to the editor also puts the caret there. */
+    fun apply(split: TextEditorWithPreview, layout: Layout) {
+        split.setLayout(layout)
+        if (layout == Layout.SHOW_EDITOR) {
+            // The platform only moves focus when showing the preview; without this,
+            // typing after "Edit" would go to the browser that was just hidden.
+            val target = split.textEditor.preferredFocusedComponent ?: return
+            ApplicationManager.getApplication().invokeLater {
+                if (target.isShowing) target.requestFocusInWindow()
+            }
         }
     }
 }

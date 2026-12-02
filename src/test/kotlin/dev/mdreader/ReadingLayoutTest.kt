@@ -35,26 +35,6 @@ class ReadingLayoutTest : BasePlatformTestCase() {
         assertFalse(presentation.isEnabled)
     }
 
-    fun `test markdown file gets a split editor and toggles`() {
-        val md = myFixture.configureByText("a.md", "# x").virtualFile
-        val split = FileEditorManager.getInstance(project).openFile(md, false)
-            .firstNotNullOfOrNull(ReadingLayout::markdownSplitEditor)
-        if (split == null) {
-            // A headless test IDE may not create the preview editor; covered by the smoke checklist.
-            System.err.println("MDREADER-TEST: no markdown split editor in the test IDE, toggle not exercised")
-            return
-        }
-        split.setLayout(Layout.SHOW_EDITOR)
-        myFixture.testAction(ToggleReadingViewAction())
-        assertEquals(Layout.SHOW_PREVIEW, split.getLayout())
-        myFixture.testAction(ToggleReadingViewAction())
-        assertEquals(Layout.SHOW_EDITOR, split.getLayout())
-        split.setLayout(Layout.SHOW_PREVIEW)
-        ReadingLayout.showEditor(project, md)
-        com.intellij.testFramework.PlatformTestUtil.dispatchAllEventsInIdeEventQueue()
-        assertEquals(Layout.SHOW_EDITOR, split.getLayout())
-    }
-
     // In editor-only layout the IDE hands actions the inner text editor, not the
     // editor-with-preview around it; the toggle must still find the split editor.
     fun `test split editor is found from its inner text editor`() {

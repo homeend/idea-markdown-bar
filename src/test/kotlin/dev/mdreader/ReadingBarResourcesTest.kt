@@ -28,6 +28,35 @@ class ReadingBarResourcesTest {
 
     private fun text(name: String) = String(ReadingBarResources.loadResource(name)!!.content, Charsets.UTF_8)
 
+    // HTML export copies the live page and inlines every linked stylesheet, so the
+    // bar's CSS must never be a <link>: it travels inside the script instead.
+    @Test
+    fun `no stylesheet is linked into the page`() {
+        assertEquals(emptyList<String>(), ReadingBarExtension.INJECTED_STYLES)
+        assertEquals(listOf("mdreader/bar.js"), ReadingBarExtension.INJECTED_SCRIPTS)
+    }
+
+    @Test
+    fun `served script carries the css and an initial state slot`() {
+        val js = text("mdreader/bar.js")
+        assertFalse(js.contains("MDREADER_CSS_PLACEHOLDER"))
+        assertFalse(js.contains("MDREADER_STATE_PLACEHOLDER"))
+        assertTrue(js.contains("@media print"))
+        assertTrue(js.contains("adoptedStyleSheets"))
+        assertTrue(js.contains("attachShadow"))
+        // Nothing the exporter would serialise: no inline styles or classes on <html>.
+        assertFalse(js.contains("root.style"))
+        assertFalse(js.contains("root.classList"))
+    }
+
+    @Test
+    fun `font catalog leaves out java logical fonts`() {
+        val f = FontCatalog.families()
+        for (logical in listOf("Dialog", "DialogInput", "Monospaced", "SansSerif", "Serif")) {
+            assertFalse(logical, logical in f)
+        }
+    }
+
     @Test
     fun `css hides bar and width cap in print`() {
         val print = text("mdreader/bar.css").substringAfter("@media print")
@@ -46,6 +75,7 @@ class ReadingBarResourcesTest {
         assertFalse(js.contains("createElement('style')"))
         assertFalse(js.contains("createElement(\"style\")"))
         assertTrue(js.contains("setProperty"))
+        assertTrue(js.contains("IdeReady"))
     }
 
     // The preview serves these without a charset, so any non-ASCII character shows up garbled.

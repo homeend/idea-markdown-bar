@@ -15,7 +15,7 @@ class ToggleReadingViewAction : DumbAwareAction() {
 
     override fun actionPerformed(e: AnActionEvent) {
         val split = splitEditor(e) ?: return
-        split.setLayout(ReadingLayout.next(split.getLayout()))
+        ReadingLayout.apply(split, ReadingLayout.next(split.getLayout()))
     }
 
     private fun splitEditor(e: AnActionEvent) =

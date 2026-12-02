@@ -1,7 +1,8 @@
 /*
  * MdReader: the reading bar and the text column it controls.
- * Values arrive as CSS variables on :root, set by bar.js; nothing here is
- * generated from user input.
+ * bar.js adopts this sheet into the page and into the bar's shadow root; it is
+ * never linked, so exported HTML does not carry it. Values arrive as CSS
+ * variables on :root, set by bar.js; nothing here is generated from user input.
  */
 
 :root {
@@ -26,14 +27,7 @@ body {
   box-sizing: content-box;
 }
 
-/* Size and family only override the preview's own when a choice was made. */
-html.mdreader-has-size body {
-  font-size: var(--mdreader-font-size) !important;
-}
-
-html.mdreader-has-font body {
-  font-family: var(--mdreader-font-family) !important;
-}
+/* Font size and family are applied by bar.js as rules of its own, only when chosen. */
 
 /* Wide content must not be squeezed or widen the column: it scrolls inside it. */
 body pre {
@@ -47,7 +41,7 @@ body table {
   max-width: 100%;
 }
 
-body img,
+/* Diagrams shrink to the column. Images already do in the preview's own styles. */
 body svg {
   max-width: 100%;
   height: auto;

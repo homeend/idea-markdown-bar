@@ -1,8 +1,9 @@
 // MdReader: the reading bar drawn on top of the built-in Markdown preview.
 //
-// The preview patches <body> on every edit, so the bar lives outside it, as a
-// child of <html>. Choices are applied as CSS variables on :root (see bar.css)
-// and reported to the IDE, which stores them and echoes them to every preview.
+// The preview patches <body> on every edit, so the bar lives outside it, in a
+// shadow root on a child of <html>. Choices are applied through constructed
+// stylesheets (see bar.css) and reported to the IDE, which stores them and
+// echoes them to every preview.
 (function () {
   "use strict";
 
@@ -27,12 +28,28 @@
     { id: "custom", label: "Custom", width: null, chars: null }
   ];
 
+  // Filled in by the IDE when it serves this file (see ReadingBarResources).
+  var CSS_TEXT = "MDREADER_CSS_PLACEHOLDER";
+  var INITIAL_STATE = "MDREADER_STATE_PLACEHOLDER";
+
   var root = document.documentElement;
   var state = { widthMode: "medium", customChars: 80, fontSize: 0, fontFamily: "" };
   var fonts = [];
-  var bar, widthSelect, charsInput, sizeLabel, fontSelect;
+  var host, shadow, bar, widthSelect, charsInput, sizeLabel, fontSelect;
   var charsTimer = null;
   var stateReceived = false;
+  // What this page last sent and has not yet seen echoed back.
+  var pendingEcho = null;
+  var pendingTimer = null;
+
+  // Everything visual lives in constructed stylesheets and a shadow root: HTML
+  // export copies the page's markup and linked styles, and none of this is either.
+  var staticSheet = new CSSStyleSheet();
+  staticSheet.replaceSync(CSS_TEXT);
+  var dynamicSheet = new CSSStyleSheet();
+  dynamicSheet.replaceSync(":root {} body {}");
+  var rootVars = dynamicSheet.cssRules[0].style;
+  var bodyStyle = dynamicSheet.cssRules[1].style;
 
   function el(tag, attrs, text) {
     var node = document.createElement(tag);
@@ -62,14 +79,10 @@
     return s.widthMode === "custom" ? clamp(s.customChars, MIN_CHARS, MAX_CHARS) + "ch" : preset(s.widthMode).width;
   }
 
-  // The size the preview uses when the reader has not chosen one.
+  // The size the preview uses when the reader has not chosen one. Only asked
+  // while no size is chosen, so the computed value is the preview's own.
   function previewFontSize() {
-    var hadOverride = root.classList.contains("mdreader-has-size");
-    root.classList.remove("mdreader-has-size");
     var size = document.body ? Math.round(parseFloat(getComputedStyle(document.body).fontSize)) : 14;
-    if (hadOverride) {
-      root.classList.add("mdreader-has-size");
-    }
     return isFinite(size) && size > 0 ? size : 14;
   }
 
@@ -166,7 +179,7 @@
     var p = preset(state.widthMode);
     var hasChars = state.widthMode === "custom" || p.chars != null;
     charsInput.disabled = !hasChars;
-    if (document.activeElement !== charsInput) {
+    if (shadow.activeElement !== charsInput) {
       charsInput.value = hasChars ? String(state.widthMode === "custom" ? state.customChars : p.chars) : "";
     }
     sizeLabel.textContent = String(state.fontSize || previewFontSize());
@@ -176,25 +189,21 @@
   function applyStyles() {
     var width = maxWidthOf(state);
     if (width) {
-      root.style.setProperty("--mdreader-max-width", width);
+      rootVars.setProperty("--mdreader-max-width", width);
     } else {
-      root.style.removeProperty("--mdreader-max-width");
+      rootVars.removeProperty("--mdreader-max-width");
     }
     if (state.fontSize) {
-      root.style.setProperty("--mdreader-font-size", state.fontSize + "px");
-      root.classList.add("mdreader-has-size");
+      bodyStyle.setProperty("font-size", state.fontSize + "px", "important");
     } else {
-      root.style.removeProperty("--mdreader-font-size");
-      root.classList.remove("mdreader-has-size");
+      bodyStyle.removeProperty("font-size");
     }
     // The IDE only ever sends names made of letters, digits and " -_.,()+&",
     // so quoting is enough; anything else is refused here as well.
     if (state.fontFamily && /^[^"'\\;{}<>\n]+$/.test(state.fontFamily)) {
-      root.style.setProperty("--mdreader-font-family", '"' + state.fontFamily + '", sans-serif');
-      root.classList.add("mdreader-has-font");
+      bodyStyle.setProperty("font-family", '"' + state.fontFamily + '", sans-serif', "important");
     } else {
-      root.style.removeProperty("--mdreader-font-family");
-      root.classList.remove("mdreader-has-font");
+      bodyStyle.removeProperty("font-family");
     }
   }
 
@@ -209,10 +218,10 @@
       bg = getComputedStyle(root).backgroundColor;
     }
     if (bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)") {
-      root.style.setProperty("--mdreader-bar-bg", bg);
+      rootVars.setProperty("--mdreader-bar-bg", bg);
     }
     if (style.color) {
-      root.style.setProperty("--mdreader-bar-fg", style.color);
+      rootVars.setProperty("--mdreader-bar-fg", style.color);
     }
   }
 
@@ -241,6 +250,11 @@
     }
     state = next;
     render();
+    // Until the IDE echoes this exact state, older echoes are ignored, so quick
+    // clicks are not stepped back by the answer to an earlier one.
+    pendingEcho = state;
+    clearTimeout(pendingTimer);
+    pendingTimer = setTimeout(function () { pendingEcho = null; }, 2000);
     post(MSG_CHANGE, JSON.stringify(state));
   }
 
@@ -266,6 +280,16 @@
       : fonts;
     var fontsChanged = incomingFonts.join("\n") !== fonts.join("\n") || incoming.fontFamily !== state.fontFamily;
     fonts = incomingFonts;
+    if (pendingEcho) {
+      if (!sameState(incoming, pendingEcho)) {
+        if (fontsChanged) {
+          fillFonts();
+          syncControls();
+        }
+        return;
+      }
+      pendingEcho = null;
+    }
     state = incoming;
     if (fontsChanged || fontSelect.options.length === 0) {
       fillFonts();
@@ -286,8 +310,8 @@
   }
 
   function attach() {
-    if (bar.parentNode !== root) {
-      root.appendChild(bar);
+    if (host.parentNode !== root) {
+      root.appendChild(host);
     }
   }
 
@@ -306,6 +330,8 @@
     if (p) {
       p.subscribe(MSG_STATE, onState);
       askForState(0);
+      // The IDE announces the moment its side of the pipe is usable.
+      window.addEventListener("IdeReady", function () { post(MSG_READY, ""); });
       return;
     }
     if (attempt < 50) {
@@ -314,7 +340,17 @@
   }
 
   function start() {
+    document.adoptedStyleSheets = document.adoptedStyleSheets.concat([staticSheet, dynamicSheet]);
+    host = el("div", { id: "mdreader-host" });
+    shadow = host.attachShadow({ mode: "open" });
+    shadow.adoptedStyleSheets = [staticSheet];
     buildBar();
+    shadow.appendChild(bar);
+    // Settings the IDE put into this file: applied before the first paint.
+    if (INITIAL_STATE) {
+      onState(INITIAL_STATE);
+      stateReceived = false; // still confirm over the pipe; this copy may be a cached one
+    }
     fillFonts();
     attach();
     render();
@@ -334,7 +370,7 @@
     }
     // In a narrow pane the bar wraps onto more rows; the page makes room for whatever it takes.
     var reserve = function () {
-      root.style.setProperty("--mdreader-bar-height", Math.ceil(bar.getBoundingClientRect().height) + "px");
+      rootVars.setProperty("--mdreader-bar-height", Math.ceil(bar.getBoundingClientRect().height) + "px");
     };
     new ResizeObserver(reserve).observe(bar);
     reserve();

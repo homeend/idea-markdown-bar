@@ -57,4 +57,13 @@ class ReadingStateTest {
         )
         assertEquals(200, ReadingState.fromJson("""{"widthMode":"custom","customChars":1e9}""")!!.customChars)
     }
+
+    // A partial or mistyped message must not wipe the reader's other choices.
+    @Test
+    fun `fromJson keeps the base for missing or mistyped fields`() {
+        val base = ReadingState("a4", 120, 18, "Georgia")
+        assertEquals(base, ReadingState.fromJson("{}", base))
+        assertEquals(base.copy(fontSize = 20), ReadingState.fromJson("""{"fontSize":20,"widthMode":7}""", base))
+        assertEquals(base.copy(fontFamily = ""), ReadingState.fromJson("""{"fontFamily":""}""", base))
+    }
 }

@@ -6,21 +6,57 @@ import org.intellij.plugins.markdown.ui.preview.BrowserPipe
 import org.intellij.plugins.markdown.ui.preview.MarkdownHtmlPanel
 import org.intellij.plugins.markdown.ui.preview.ResourceProvider
 
-/** Serves the bar's stylesheet and script to the preview page, and nothing else. */
+/**
+ * Serves the bar's script to the preview page. The stylesheet and the current
+ * settings travel inside the script: a linked stylesheet would be inlined into
+ * exported HTML, and settings that arrive later would make the page reflow.
+ */
 internal object ReadingBarResources : ResourceProvider {
-    private val types = mapOf(
-        ReadingBarExtension.SCRIPT to "application/javascript",
-        ReadingBarExtension.STYLE to "text/css",
-    )
+    private const val CSS_PLACEHOLDER = "\"MDREADER_CSS_PLACEHOLDER\""
+    private const val STATE_PLACEHOLDER = "\"MDREADER_STATE_PLACEHOLDER\""
+    private const val CSS_PATH = "mdreader/bar.css"
 
-    override fun canProvide(resourceName: String): Boolean = resourceName in types
+    override fun canProvide(resourceName: String): Boolean =
+        resourceName == ReadingBarExtension.SCRIPT || resourceName == CSS_PATH
 
-    override fun loadResource(resourceName: String): ResourceProvider.Resource? {
-        val type = types[resourceName] ?: return null
-        val bytes = ReadingBarResources::class.java.getResourceAsStream("/$resourceName")?.use { it.readBytes() }
-            ?: return null
-        return ResourceProvider.Resource(bytes, type)
+    override fun loadResource(resourceName: String): ResourceProvider.Resource? = when (resourceName) {
+        // Kept servable for inspection; the page itself never links it.
+        CSS_PATH -> read(CSS_PATH)?.let { ResourceProvider.Resource(it.toByteArray(Charsets.UTF_8), "text/css") }
+        ReadingBarExtension.SCRIPT -> script()?.let {
+            ResourceProvider.Resource(it.toByteArray(Charsets.UTF_8), "application/javascript")
+        }
+        else -> null
     }
+
+    private fun script(): String? {
+        val js = read(ReadingBarExtension.SCRIPT) ?: return null
+        val css = read(CSS_PATH) ?: return null
+        return js
+            .replace(CSS_PLACEHOLDER, asciiJsString(css))
+            .replace(STATE_PLACEHOLDER, asciiJsString(initialState()))
+    }
+
+    // Null outside a running IDE (plain unit tests): the page then starts from defaults.
+    private fun initialState(): String {
+        val app = ApplicationManager.getApplication() ?: return ""
+        return try {
+            app.getService(ReadingSettings::class.java)?.current?.toJson(FontCatalog.families()).orEmpty()
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    // A JS string literal with every non-ASCII character escaped: the preview
+    // serves scripts without a charset, so raw non-ASCII text would be garbled.
+    private fun asciiJsString(text: String): String {
+        val quoted = com.google.gson.JsonPrimitive(text).toString()
+        return buildString(quoted.length) {
+            for (c in quoted) if (c.code < 128) append(c) else append("\\u%04x".format(c.code))
+        }
+    }
+
+    private fun read(name: String): String? =
+        ReadingBarResources::class.java.getResourceAsStream("/$name")?.use { String(it.readBytes(), Charsets.UTF_8) }
 }
 
 /**
@@ -34,7 +70,8 @@ class ReadingBarExtension(private val panel: MarkdownHtmlPanel) : MarkdownBrowse
     private val onReady = handler { sendState(ReadingSettings.getInstance().current) }
     private val onChange = handler { data ->
         // Garbage from the page is dropped here; valid input is clamped inside update().
-        ReadingState.fromJson(data)?.let(ReadingSettings.getInstance()::update)
+        val settings = ReadingSettings.getInstance()
+        ReadingState.fromJson(data, settings.current)?.let(settings::update)
     }
     private val onEdit = handler {
         val project = panel.project
@@ -48,7 +85,7 @@ class ReadingBarExtension(private val panel: MarkdownHtmlPanel) : MarkdownBrowse
             pipe.subscribe(MSG_CHANGE, onChange)
             pipe.subscribe(MSG_EDIT, onEdit)
             // The bus fires for changes made in any preview, including this one;
-            // the page ignores a state equal to what it already shows.
+            // the page ignores echoes of its own changes.
             ApplicationManager.getApplication().messageBus.connect(this)
                 .subscribe(ReadingSettings.TOPIC, ReadingSettings.Listener(::sendState))
         }
@@ -57,12 +94,16 @@ class ReadingBarExtension(private val panel: MarkdownHtmlPanel) : MarkdownBrowse
     override val priority: MarkdownBrowserPreviewExtension.Priority
         get() = MarkdownBrowserPreviewExtension.Priority.AFTER_ALL
 
-    override val scripts: List<String> = listOf(SCRIPT)
-    override val styles: List<String> = listOf(STYLE)
+    override val scripts: List<String> = INJECTED_SCRIPTS
+    override val styles: List<String> = INJECTED_STYLES
     override val resourceProvider: ResourceProvider = ReadingBarResources
 
     private fun sendState(state: ReadingState) {
-        pipe?.send(MSG_STATE, state.toJson(FontCatalog.families()))
+        try {
+            pipe?.send(MSG_STATE, state.toJson(FontCatalog.families()))
+        } catch (_: IllegalStateException) {
+            // This preview was closed while another one was changing settings.
+        }
     }
 
     override fun dispose() {
@@ -89,7 +130,11 @@ class ReadingBarExtension(private val panel: MarkdownHtmlPanel) : MarkdownBrowse
 
     companion object {
         const val SCRIPT = "mdreader/bar.js"
-        const val STYLE = "mdreader/bar.css"
+
+        val INJECTED_SCRIPTS: List<String> = listOf(SCRIPT)
+
+        /** Deliberately empty: see [ReadingBarResources]. */
+        val INJECTED_STYLES: List<String> = emptyList()
 
         /** Page → IDE: the bar is up and wants the current state. */
         const val MSG_READY = "mdreader.ready"

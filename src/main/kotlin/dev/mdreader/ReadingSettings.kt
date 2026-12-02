@@ -22,8 +22,11 @@ class ReadingSettings : PersistentStateComponent<ReadingState> {
     /** Stores [newState] and tells every open preview, unless nothing actually changed. */
     fun update(newState: ReadingState) {
         val normalized = newState.normalized()
-        if (normalized == state) return
-        state = normalized
+        // Changes arrive from browser threads of several previews at once.
+        synchronized(this) {
+            if (normalized == state) return
+            state = normalized
+        }
         ApplicationManager.getApplication().messageBus.syncPublisher(TOPIC).readingStateChanged(normalized.copy())
     }
 

@@ -59,8 +59,11 @@ data class ReadingState(
 
         val WIDTH_MODES: List<String> = listOf("a4", "narrow", "medium", "wide", "full", "custom")
 
-        /** Null unless [json] is a JSON object; missing or mistyped fields fall back to defaults. */
-        fun fromJson(json: String): ReadingState? {
+        /**
+         * Null unless [json] is a JSON object. Missing or mistyped fields keep the
+         * value from [base], so a partial message never wipes the other choices.
+         */
+        fun fromJson(json: String, base: ReadingState = ReadingState()): ReadingState? {
             val obj = try {
                 JsonParser.parseString(json)
             } catch (_: Exception) {
@@ -69,10 +72,10 @@ data class ReadingState(
             if (obj == null || !obj.isJsonObject) return null
             val o = obj.asJsonObject
             return ReadingState(
-                widthMode = o["widthMode"].string() ?: DEFAULT_WIDTH_MODE,
-                customChars = o["customChars"].int(MIN_CHARS, MAX_CHARS) ?: DEFAULT_CHARS,
-                fontSize = o["fontSize"].int(0, MAX_FONT) ?: 0,
-                fontFamily = o["fontFamily"].string() ?: "",
+                widthMode = o["widthMode"].string() ?: base.widthMode,
+                customChars = o["customChars"].int(MIN_CHARS, MAX_CHARS) ?: base.customChars,
+                fontSize = o["fontSize"].int(0, MAX_FONT) ?: base.fontSize,
+                fontFamily = o["fontFamily"].string() ?: base.fontFamily,
             ).normalized()
         }
 
