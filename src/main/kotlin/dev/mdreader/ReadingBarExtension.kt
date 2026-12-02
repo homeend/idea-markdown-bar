@@ -37,7 +37,9 @@ class ReadingBarExtension(private val panel: MarkdownHtmlPanel) : MarkdownBrowse
         ReadingState.fromJson(data)?.let(ReadingSettings.getInstance()::update)
     }
     private val onEdit = handler {
-        // wired in Task 5
+        val project = panel.project
+        val file = panel.virtualFile
+        if (project != null && file != null) ReadingLayout.showEditor(project, file)
     }
 
     init {

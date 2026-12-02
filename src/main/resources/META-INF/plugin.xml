@@ -14,4 +14,17 @@
     <extensions defaultExtensionNs="org.intellij.markdown">
         <browserPreviewExtensionProvider implementation="dev.mdreader.ReadingBarExtension$Provider"/>
     </extensions>
+
+    <actions>
+        <action id="MdReader.ToggleReadingView"
+                class="dev.mdreader.ToggleReadingViewAction"
+                text="Toggle Markdown Reading View"
+                description="Switch the current Markdown file between the rendered view and the editor"
+                icon="AllIcons.Actions.Preview">
+            <!-- Alt+Shift+R is Rerun Tests in the default keymap. -->
+            <keyboard-shortcut keymap="$default" first-keystroke="control alt shift R"/>
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <add-to-group group-id="EditorTabPopupMenu" anchor="last"/>
+        </action>
+    </actions>
 </idea-plugin>
