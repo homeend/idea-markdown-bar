@@ -62,3 +62,17 @@ intellijPlatform {
 kotlin {
     jvmToolchain(21)
 }
+
+// Development sandbox only (`./gradlew runIde`): skip first-run dialogs and open the
+// preview's Chrome DevTools port, so the bar can be inspected and driven from outside.
+tasks.named<org.jetbrains.intellij.platform.gradle.tasks.RunIdeTask>("runIde") {
+    jvmArgumentProviders += CommandLineArgumentProvider {
+        listOf(
+            "-Dide.browser.jcef.debug.port=9229",
+            "-Didea.trust.all.projects=true",
+            "-Djb.consents.confirmation.enabled=false",
+            "-Djb.privacy.policy.text=<!--999.999-->",
+            "-Dide.show.tips.on.startup.default.value=false",
+        )
+    }
+}
