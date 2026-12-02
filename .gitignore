@@ -5,3 +5,5 @@ build/
 *.iml
 /dist-release/
 /dist/
+.superpowers/
+.kotlin/

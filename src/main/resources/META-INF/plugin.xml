@@ -1,0 +1,13 @@
+<idea-plugin>
+    <id>dev.mdreader</id>
+    <name>MdReader</name>
+    <vendor>homeend</vendor>
+    <description><![CDATA[
+        Reading controls for the built-in Markdown preview: a bar on the rendered page to set a fixed
+        text width (A4, character counts), font size and font family, plus a one-step toggle between
+        the rendered view and the editor.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>org.intellij.plugins.markdown</depends>
+</idea-plugin>
