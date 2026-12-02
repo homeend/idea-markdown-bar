@@ -32,6 +32,7 @@
   var fonts = [];
   var bar, widthSelect, charsInput, sizeLabel, fontSelect;
   var charsTimer = null;
+  var stateReceived = false;
 
   function el(tag, attrs, text) {
     var node = document.createElement(tag);
@@ -82,14 +83,14 @@
     });
     charsInput = el("input", {
       id: "mdreader-chars", type: "number", min: String(MIN_CHARS), max: String(MAX_CHARS), step: "1",
-      title: "Text width in characters (" + MIN_CHARS + "–" + MAX_CHARS + ")"
+      title: "Text width in characters (" + MIN_CHARS + "-" + MAX_CHARS + ")"
     });
     widthLabel.appendChild(widthSelect);
     widthLabel.appendChild(charsInput);
     widthLabel.appendChild(el("span", {}, "ch"));
 
     var sizeGroup = el("span", { "class": "mdreader-group" });
-    var smaller = el("button", { id: "mdreader-smaller", type: "button", title: "Smaller text" }, "−");
+    var smaller = el("button", { id: "mdreader-smaller", type: "button", title: "Smaller text" }, "\u2212");
     sizeLabel = el("button", { id: "mdreader-size", type: "button", title: "Reset to the preview's default size" });
     var larger = el("button", { id: "mdreader-larger", type: "button", title: "Larger text" }, "+");
     sizeGroup.appendChild(el("span", {}, "Size"));
@@ -253,6 +254,7 @@
     if (!message || typeof message !== "object") {
       return;
     }
+    stateReceived = true;
     var incoming = {
       widthMode: typeof message.widthMode === "string" ? preset(message.widthMode).id : state.widthMode,
       customChars: typeof message.customChars === "number" ? clamp(Math.round(message.customChars), MIN_CHARS, MAX_CHARS) : state.customChars,
@@ -289,11 +291,21 @@
     }
   }
 
+  // The first request can be posted before the IDE side is listening, so the
+  // page keeps asking (for up to ~15 s) until a state has actually arrived.
+  function askForState(attempt) {
+    if (stateReceived || attempt > 50) {
+      return;
+    }
+    post(MSG_READY, "");
+    setTimeout(function () { askForState(attempt + 1); }, 300);
+  }
+
   function connect(attempt) {
     var p = pipe();
     if (p) {
       p.subscribe(MSG_STATE, onState);
-      p.post(MSG_READY, "");
+      askForState(0);
       return;
     }
     if (attempt < 50) {
@@ -320,6 +332,12 @@
         setTimeout(render, 500);
       }).observe(document.head, { childList: true, subtree: true, attributes: true });
     }
+    // In a narrow pane the bar wraps onto more rows; the page makes room for whatever it takes.
+    var reserve = function () {
+      root.style.setProperty("--mdreader-bar-height", Math.ceil(bar.getBoundingClientRect().height) + "px");
+    };
+    new ResizeObserver(reserve).observe(bar);
+    reserve();
     window.addEventListener("load", render);
     window.addEventListener("focus", syncColours);
 

@@ -8,11 +8,19 @@
   --mdreader-bar-height: 30px;
 }
 
+/* Jumps to a heading or a synced line must land below the bar, not under it. */
+html {
+  scroll-padding-top: var(--mdreader-bar-height);
+}
+
 /* The text column: capped and centred. No variable = no cap ("Full"). */
 body {
   max-width: var(--mdreader-max-width, none);
   margin-left: auto !important;
   margin-right: auto !important;
+  /* Centring replaces the preview's side margins; keep the text off the pane edges. */
+  padding-left: 20px !important;
+  padding-right: 20px !important;
   /* Room for the fixed bar, so it never covers the first heading. */
   border-top: var(--mdreader-bar-height) solid transparent;
   box-sizing: content-box;
@@ -50,13 +58,14 @@ body svg {
   top: 0;
   left: 0;
   right: 0;
-  height: var(--mdreader-bar-height);
+  min-height: 30px;
   z-index: 2147483000;
   box-sizing: border-box;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  padding: 0 10px;
+  gap: 4px 16px;
+  padding: 4px 10px;
   /* The bar keeps one size and font whatever the reader picks for the text. */
   font: 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Colours are copied from the page by bar.js so the bar follows the IDE theme. */
@@ -64,12 +73,12 @@ body svg {
   color: var(--mdreader-bar-fg, #222);
   border-bottom: 1px solid color-mix(in srgb, var(--mdreader-bar-fg, #222) 22%, transparent);
   white-space: nowrap;
-  overflow: hidden;
   user-select: none;
 }
 
 #mdreader-bar label,
 #mdreader-bar .mdreader-group {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 5px;

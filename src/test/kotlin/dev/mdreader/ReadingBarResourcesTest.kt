@@ -47,4 +47,21 @@ class ReadingBarResourcesTest {
         assertFalse(js.contains("createElement(\"style\")"))
         assertTrue(js.contains("setProperty"))
     }
+
+    // The preview serves these without a charset, so any non-ASCII character shows up garbled.
+    @Test
+    fun `resources are pure ascii`() {
+        for (name in listOf("mdreader/bar.js", "mdreader/bar.css")) {
+            val bad = text(name).filter { it.code > 127 }
+            assertEquals("$name contains non-ASCII characters", "", bad)
+        }
+    }
+
+    // The first "ready" can be posted before the IDE side listens; the page must keep asking.
+    @Test
+    fun `script keeps asking for state until it arrives`() {
+        val js = text("mdreader/bar.js")
+        assertTrue(js.contains("stateReceived"))
+        assertTrue(js.contains("askForState"))
+    }
 }
